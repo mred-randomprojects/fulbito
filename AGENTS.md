@@ -138,3 +138,10 @@ browser scopes by origin is a single pool they all share:
 <!-- /mred-randomprojects:shared-origin -->
 
 **In this repo:** Served at `/fulbito/`. localStorage: `fulbito-data` and its full copy `fulbito-data-backup` — the whole plantel, photos included, held twice, which makes fulbito the likeliest app to fill the shared quota — plus `fulbito-data-corrupt-recovery`, `fulbito-admin`, `fulbito-cloud`, `fulbito-no-analytics`, `fulbito-hide-scores`, `fulbito-comparisons-v1` (Comparar's answers, kept out of the synced data on purpose), `fulbito-balance-v1` (the balance profiles somebody saved), `fulbito-split-draft-v1` (left by Repartir, which is gone into the match screen; nothing reads it any more) and `fulbito-lista-nombre`; and, in a build with a PostHog key while analytics are on, PostHog's own unprefixed `ph_<token>_posthog` and `__ph_opt_in_out_<token>`. sessionStorage: PostHog's `ph_<token>_*` window keys, on the same condition. IndexedDB: `fulbito-media` (the shadow copy of the photos), plus Firestore's `firestore/[DEFAULT]/fulbito-84cb3/main` once the Firebase SDK has loaded (its persistent cache is on). Cache Storage: `fulbito-v1`, from a service worker scoped to `/fulbito/` that only ever deletes caches named `fulbito-*`. Cookies: PostHog's `ph_<token>_posthog`, on the same condition. Uses Firebase, so its session is one of the records in `firebaseLocalStorageDb`. What this means for el tercer tiempo and for a puntaje's secrecy is in "One origin, shared with every sibling app" in `PROJECT.md`.
+
+## Firebase stays on the free plan
+
+Max's decision (Oct 23, reaffirmed Dec 5): Firebase is used only on its free plan and is never upgraded to the paid
+one. Google has no hard cap that shuts everything off past an amount — billing lags hours, so a bug can cost
+thousands before any alert or automatic cut-off fires. Don't propose budget alerts or billing cut-offs as a way
+around it. Anything that doesn't fit the free plan goes to a server of his own on OVHcloud.
