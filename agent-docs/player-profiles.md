@@ -69,7 +69,14 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
   game. **Not** what they owe for canchas (the organiser may simply not have
   marked it yet). **Not** figura counts (an opinion of the grupo).
 - Backend: **PocketBase on `ovh-shared`** (the OVH VPS-1 that already runs
-  terrateniente and Caddy). Cloudflare at most for DNS/hosting, nothing metered.
+  terrateniente and Caddy), at `api.futbolin.ar`.
+- Front end and DNS on **Cloudflare's free plan**, like `tiendas`: the build as
+  Workers static assets with **no Worker script** (static requests are free and
+  unlimited; a script would count toward the account's 100k/day shared with
+  tiendas, so never add one and never use `run_worker_first`).
+  `api.futbolin.ar` is DNS-only (grey cloud): PocketBase traffic never passes
+  through Cloudflare, so realtime connections are not cut and TLS ends at our
+  Caddy.
 - New name **Futbolín**, domain **futbolin.ar** (unregistered at NIC on
   2026-12-06). The on-screen rename shipped the same day; storage keys, repo
   and paths keep `fulbito`.
@@ -91,6 +98,40 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
   `ovh-shared` has 2 vCPU, 3.8 GB, ~3.3 GB available, no swap (2026-12-06).
   Set `GOMEMLIMIT` (e.g. 512MiB), `LimitNOFILE=4096`, and add swap.
 
+## Security notices (decided: must be subscribed)
+
+PocketBase's new host (a JavaScript app on ganigeorgiev.com) exposes no feed we
+could find on 2026-12-06. Machine-readable sources that do work:
+`proxy.golang.org/ganigeorgiev.com/pocketbase/pocketbase/@latest` (v0.43.0,
+2026-11-30) and the OSV API (advisories for `github.com/pocketbase/pocketbase`
+exist there, e.g. OAuth2 account pre-hijacking). Plan: a daily scheduled GitHub
+Actions job that compares the pinned version with the latest and queries OSV
+for both module paths, and opens an issue (GitHub e-mails Max) on anything new.
+It compares strings and IDs only; no model reads the release text. Max also
+watches the project on its own platform (needs his account).
+
+## Device secret (replaces anonymous sessions)
+
+Max asked for a secret derived from the device and post-quantum crypto.
+Recommendation pending his call: **no fingerprinting**. Two identical phones
+give the same fingerprint, a browser update changes it (the person loses their
+entries), and it is tracking. Instead a random 256-bit secret from
+`crypto.getRandomValues`, kept in the browser; the server stores only its
+SHA-256 and checks it in a hook. No public-key crypto at all, so nothing
+quantum-breakable: a 256-bit random secret and SHA-256 stay safe against a
+quantum computer (Grover leaves 128 bits).
+
+## Post-quantum status of the pieces (checked 2026-12-06)
+
+- TLS key exchange: Caddy (Go 1.24+) and Chrome/Safari 26 negotiate hybrid
+  X25519MLKEM768 by default: post-quantum, with X25519 as the classical half.
+- TLS certificates: RSA/ECDSA only. Let's Encrypt plans post-quantum (Merkle
+  tree) certificates in staging late 2026, production 2027. No alternative now.
+- Google sign-in: ID tokens are signed RS256 (RSA). No alternative from Google.
+- SSH Mac to ovh-shared: key exchange already `mlkem768x25519-sha256`; host and
+  user keys are Ed25519/ECDSA.
+- These are the RSA/EC uses Max's rule asks to flag; his call.
+
 ## What Firebase does today, and its replacement
 
 | Firebase piece in use | Replacement |
@@ -99,12 +140,12 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
 | Anonymous sessions (la lista, readers of recap/encuesta/votación) | PocketBase has none: a per-device secret plus a `pb_hooks` check — to design |
 | `firestore.rules` (51 KB) + emulator tests | Collection API rules; multi-document invariants (marker before ballot, `siblingIsMineOrAbsent`, `hasOnly`) in `pb_hooks`; tests against a pinned PocketBase binary in CI |
 | `onSnapshot` listeners | Realtime subscriptions (server-sent events), filtered by the view rules |
-| Persistent offline cache and write queue | Our own outbox in IndexedDB; "synced" = the server acknowledged that write |
+| Persistent offline cache and write queue | Our own outbox in IndexedDB; "synced" = the server acknowledged that write; the screen says plainly when you are offline and your changes are not syncing yet |
 | Batched writes | PocketBase batch API (enable it in settings) |
 | Ver como (owner reads everything) | A rule exception for the owner's verified address |
-| Daily Firestore backup (launchd) | PocketBase scheduled backups, copied off the VPS daily |
+| Daily Firestore backup (launchd) | PocketBase scheduled backup, pulled daily by Max's Mac over SSH and kept encrypted with AES-256 (key in the macOS Keychain) |
 | Google's abuse protection | Built-in rate limiter, Caddy body limit, superuser IP allowlist and MFA |
-| Google runs the servers | Ours: pinned version, own Dockerfile (no official image), unattended upgrades **with** reboot, uptime check |
+| Google runs the servers | Ours: pinned version, own Dockerfile (no official image), uptime check. `ovh-shared` already reboots itself after upgrades (06:00, containers `unless-stopped`) |
 
 ## Moving to futbolin.ar
 
@@ -112,12 +153,15 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
 domain on this GitHub Pages repo makes GitHub redirect `/fulbito/` there at
 once — stranding everybody's local plantel. So:
 
-1. Serve the new site from `ovh-shared`: Caddy at `futbolin.ar` serves the
-   static build and proxies `/api/` (and the admin `/_/`) to PocketBase. One
-   origin, no CORS. DNS only at Cloudflare (or wherever Max prefers).
-2. The old site stays at `/fulbito/` with a "Nos mudamos" screen: it downloads
-   a backup file first, then opens `futbolin.ar/#/mudanza` and hands the data
-   over with `postMessage` (works across origins, no server involved).
+1. `futbolin.ar` on Cloudflare (static), `api.futbolin.ar` on `ovh-shared`
+   (Caddy to PocketBase, CORS allowing only `https://futbolin.ar`).
+2. The old site stays at `/fulbito/` with a "Nos mudamos" screen. With nothing
+   stored locally it redirects after a few seconds. With a plantel it downloads
+   a backup file first, and one tap opens `futbolin.ar/#/mudanza` and hands the
+   data over with `postMessage` (a popup needs that tap; an iframe would not see
+   the data, since browsers partition third-party storage). An app installed on
+   the iPhone home screen may not be able to hand it over: the backup file is
+   the fallback, imported on the new site.
 3. Cloud data of the 2 syncing accounts: a one-off Firestore → PocketBase
    script, accounts matched by verified address. Rewrites stored data: ask and
    back up first (AGENTS.md).
