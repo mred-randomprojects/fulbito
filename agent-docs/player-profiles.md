@@ -85,6 +85,12 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
   2026-12-06). The on-screen rename shipped the same day; storage keys, repo
   and paths keep `fulbito`.
 - Migrate before building profiles.
+- Sign-in (2026-12-06): **Google or a six-digit code by mail**, and an account
+  keeps the method it was made with: a Google account never gets a code, a mail
+  account never enters with Google. Sessions last long and refresh on every
+  open, so a weekly player never signs in again. No passwords.
+- Google sign-in reuses the OAuth client that already exists in the Firebase
+  project's Google Cloud project.
 
 ## Security information lives in the private repo
 
