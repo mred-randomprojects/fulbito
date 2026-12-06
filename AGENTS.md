@@ -158,7 +158,8 @@ The backend is moving to PocketBase (plan in `agent-docs/player-profiles.md`).
   purpose, reading the changelog between versions (it is pre-1.0).
 - **Every decision that touches security or data goes to Max**, with what it
   trades: he makes the final call.
-- **Security notices are watched by a scheduled job**, not by memory: new
+- **Security notices are watched by a scheduled job in the private repo
+  `futbolin-server`** (never in this public repo: its issues are public), not by memory: new
   releases from the Go module proxy, advisories from OSV for both module paths
   (`github.com/pocketbase/pocketbase`, `ganigeorgiev.com/pocketbase/pocketbase`).
 - Cryptography follows Max's global rule: post-quantum or symmetric only; any

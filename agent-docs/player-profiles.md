@@ -98,17 +98,20 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
   `ovh-shared` has 2 vCPU, 3.8 GB, ~3.3 GB available, no swap (2026-12-06).
   Set `GOMEMLIMIT` (e.g. 512MiB), `LimitNOFILE=4096`, and add swap.
 
-## Security notices (decided: must be subscribed)
+## Security notices (decided: must be subscribed, privately)
 
 PocketBase's new host (a JavaScript app on ganigeorgiev.com) exposes no feed we
-could find on 2026-12-06. Machine-readable sources that do work:
-`proxy.golang.org/ganigeorgiev.com/pocketbase/pocketbase/@latest` (v0.43.0,
-2026-11-30) and the OSV API (advisories for `github.com/pocketbase/pocketbase`
-exist there, e.g. OAuth2 account pre-hijacking). Plan: a daily scheduled GitHub
-Actions job that compares the pinned version with the latest and queries OSV
-for both module paths, and opens an issue (GitHub e-mails Max) on anything new.
-It compares strings and IDs only; no model reads the release text. Max also
-watches the project on its own platform (needs his account).
+could find on 2026-12-06. Machine-readable sources that do work: the Go module
+proxy (`proxy.golang.org/ganigeorgiev.com/pocketbase/pocketbase/@latest`) and
+the OSV API, queried for both module paths.
+
+**The watch lives in the private repo `mred-randomprojects/futbolin-server`,
+never here.** This repo is public, and so are its issues and Actions logs: an
+issue saying "GHSA-… affects our pinned version" is a public notice that the
+server is unpatched, with the exact hole. A first version of the watch ran here
+for an hour on 2026-12-06 (it found nothing and opened no issue) and was moved
+out at Max's call. The server code and its pinned version live in that private
+repo for the same reason.
 
 ## Device secret (replaces anonymous sessions)
 
