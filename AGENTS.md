@@ -167,4 +167,4 @@ The backend is moving to PocketBase (plan in `agent-docs/player-profiles.md`).
 
 ## Proposals not built yet
 
-- `agent-docs/player-profiles.md` — players claiming their own profile (ficha vs persona), the move to PocketBase on ovh-shared and to futbolin.ar. Decided 2026-12-06; not built yet.
+- `agent-docs/player-profiles.md` — players claiming their own profile (ficha vs persona), the move to PocketBase and to futbolin.ar. Decided 2026-12-06; not built yet.

@@ -71,50 +71,28 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
 - A player sees about themself: won/drawn/lost, torneos, teammates' names per
   game. **Not** what they owe for canchas (the organiser may simply not have
   marked it yet). **Not** figura counts (an opinion of the grupo).
-- Backend: **PocketBase on `ovh-shared`** (the OVH VPS-1 that already runs
-  terrateniente and Caddy), at `api.futbolin.ar`.
+- Backend: **PocketBase on our own server**, at `api.futbolin.ar`. Server,
+  versions and infrastructure are documented only in the private repo
+  `futbolin-server` (see "Security information" below).
 - Front end and DNS on **Cloudflare's free plan**, like `tiendas`: the build as
   Workers static assets with **no Worker script** (static requests are free and
   unlimited; a script would count toward the account's 100k/day shared with
   tiendas, so never add one and never use `run_worker_first`).
   `api.futbolin.ar` is DNS-only (grey cloud): PocketBase traffic never passes
   through Cloudflare, so realtime connections are not cut and TLS ends at our
-  Caddy.
+  own server.
 - New name **Futbolín**, domain **futbolin.ar** (unregistered at NIC on
   2026-12-06). The on-screen rename shipped the same day; storage keys, repo
   and paths keep `fulbito`.
 - Migrate before building profiles.
 
-## PocketBase, checked 2026-12-06
+## Security information lives in the private repo
 
-- One volunteer maintainer (Gani Georgiev), no company, no donations, "no
-  promises for maintenance" (pocketbase.io/faq). Scope intentionally limited:
-  one server, embedded SQLite, scales vertically only.
-- Left GitHub on 2026-10-26 for a self-hosted platform at
-  `ganigeorgiev.com/pocketbase` (reason given: LLM spam, and not depending on
-  GitHub). GitHub repo archived, no mirror; security notices need a resubscribe
-  there; Go imports change host. For us: download the binary from the new host
-  and pin the version.
-- Pre-1.0 (v0.43.0 on the site): breaking changes between versions happen.
-  Pin it and upgrade on purpose. Exit cost is low: MIT, data is one SQLite file.
-- Memory: the FAQ claims 10 000+ realtime connections on a 2 vCPU / 4 GB box.
-  `ovh-shared` has 2 vCPU, 3.8 GB, ~3.3 GB available, no swap (2026-12-06).
-  Set `GOMEMLIMIT` (e.g. 512MiB), `LimitNOFILE=4096`, and add swap.
-
-## Security notices (decided: must be subscribed, privately)
-
-PocketBase's new host (a JavaScript app on ganigeorgiev.com) exposes no feed we
-could find on 2026-12-06. Machine-readable sources that do work: the Go module
-proxy (`proxy.golang.org/ganigeorgiev.com/pocketbase/pocketbase/@latest`) and
-the OSV API, queried for both module paths.
-
-**The watch lives in the private repo `mred-randomprojects/futbolin-server`,
-never here.** This repo is public, and so are its issues and Actions logs: an
-issue saying "GHSA-… affects our pinned version" is a public notice that the
-server is unpatched, with the exact hole. A first version of the watch ran here
-for an hour on 2026-12-06 (it found nothing and opened no issue) and was moved
-out at Max's call. The server code and its pinned version live in that private
-repo for the same reason.
+This repo is public: its docs, issues, Actions logs and history are readable
+by anyone, forever. What PocketBase is like, which versions run, the server's
+layout, its maintenance, backups and the security watch are all in the private
+repo `mred-randomprojects/futbolin-server` (`AGENTS.md`, `agent-docs/infra.md`).
+Never add them here (Max's rule, 2026-12-06, after a watch was first put here).
 
 ## Device secret (replaces anonymous sessions)
 
@@ -134,8 +112,7 @@ quantum computer (Grover leaves 128 bits).
 - TLS certificates: RSA/ECDSA only. Let's Encrypt plans post-quantum (Merkle
   tree) certificates in staging late 2026, production 2027. No alternative now.
 - Google sign-in: ID tokens are signed RS256 (RSA). No alternative from Google.
-- SSH Mac to ovh-shared: key exchange already `mlkem768x25519-sha256`; host and
-  user keys are Ed25519/ECDSA.
+- SSH: host and user keys are Ed25519/ECDSA (details in the private repo).
 - These are the RSA/EC uses Max's rule asks to flag; his call.
 
 ## What Firebase does today, and its replacement
@@ -149,9 +126,9 @@ quantum computer (Grover leaves 128 bits).
 | Persistent offline cache and write queue | Our own outbox in IndexedDB; "synced" = the server acknowledged that write; the screen says plainly when you are offline and your changes are not syncing yet |
 | Batched writes | PocketBase batch API (enable it in settings) |
 | Ver como (owner reads everything) | A rule exception for the owner's verified address |
-| Daily Firestore backup (launchd) | PocketBase scheduled backup, pulled daily by Max's Mac over SSH and kept encrypted with AES-256 (key in the macOS Keychain) |
-| Google's abuse protection | Built-in rate limiter, Caddy body limit, superuser IP allowlist and MFA |
-| Google runs the servers | Ours: pinned version, own Dockerfile (no official image), uptime check. `ovh-shared` already reboots itself after upgrades (06:00, containers `unless-stopped`) |
+| Daily Firestore backup (launchd) | Daily encrypted backups (AES-256), kept off the server; details in the private repo |
+| Google's abuse protection | Built-in rate limiter and more (private repo) |
+| Google runs the servers | Ours (private repo) |
 
 ## Moving to futbolin.ar
 
@@ -159,8 +136,8 @@ quantum computer (Grover leaves 128 bits).
 domain on this GitHub Pages repo makes GitHub redirect `/fulbito/` there at
 once — stranding everybody's local plantel. So:
 
-1. `futbolin.ar` on Cloudflare (static), `api.futbolin.ar` on `ovh-shared`
-   (Caddy to PocketBase, CORS allowing only `https://futbolin.ar`).
+1. `futbolin.ar` on Cloudflare (static), `api.futbolin.ar` on our server
+   (CORS allowing only `https://futbolin.ar`).
 2. The old site stays at `/fulbito/` with a "Nos mudamos" screen. With nothing
    stored locally it redirects after a few seconds. With a plantel it downloads
    a backup file first, and one tap opens `futbolin.ar/#/mudanza` and hands the
@@ -168,7 +145,7 @@ once — stranding everybody's local plantel. So:
    the data, since browsers partition third-party storage). An app installed on
    the iPhone home screen may not be able to hand it over: the backup file is
    the fallback, imported on the new site.
-3. Cloud data of the 2 syncing accounts: a one-off Firestore → PocketBase
+3. Cloud data of the accounts that sync today: a one-off Firestore → PocketBase
    script, accounts matched by verified address. Rewrites stored data: ask and
    back up first (AGENTS.md).
 
@@ -185,10 +162,10 @@ once — stranding everybody's local plantel. So:
 
 ## Order
 
-1. Max buys futbolin.ar and points its DNS. PocketBase + Caddy on `ovh-shared`.
+1. Max buys futbolin.ar and points its DNS. The server goes up (private repo).
 2. Sync engine on PocketBase; rules and their tests; the public pages (lista,
    encuesta, tercer tiempo, votación) on PocketBase.
-3. The mover on the old site; the 2 accounts' cloud data.
+3. The mover on the old site; the syncing accounts' cloud data.
 4. Persona, claim by link, redacted appearances.
 5. Linking from tercer tiempo identities; suggested photo/nickname; la lista
    recognises people.
