@@ -1,7 +1,10 @@
 # Player profiles, PocketBase and futbolin.ar — plan (not built)
 
-Status: decided 2026-12-06 (see "Decisions"); only the on-screen rename to
-Futbolín is built.
+Status (2026-12-06): decided (see "Decisions"). Built: the on-screen rename;
+the server foundation in the private repo `mred-randomprojects/futbolin-server`
+(Google-only accounts, the owner's island, 25 API tests, CI with govulncheck,
+the daily security watch); in this repo `lib/islandId.ts` and `lib/pbSync.ts`
+(pure, tested, not wired). Next: wire the client (below), deploy, public pages.
 
 ## The idea
 
@@ -168,6 +171,17 @@ once — stranding everybody's local plantel. So:
 3. Cloud data of the 2 syncing accounts: a one-off Firestore → PocketBase
    script, accounts matched by verified address. Rewrites stored data: ask and
    back up first (AGENTS.md).
+
+## Client port (next)
+
+- Transport in `src/cloud/pocketbase.ts`: the official `pocketbase` JS SDK
+  (no dependencies, same author), pinned to an exact version; auth store under
+  a `futbolin-` key. Realtime subscriptions on the four collections feed
+  `snapshotToAppData`; `planToBatches` goes out through `/api/batch`.
+- Outbox: plans that could not be sent are kept in IndexedDB and replayed on
+  reconnect; the pill says "Sin conexión: tus cambios se guardan acá y se
+  sincronizan cuando vuelva" until the server acknowledges.
+- `useCloudSync` keeps `planSync` and swaps Firestore for this transport.
 
 ## Order
 
