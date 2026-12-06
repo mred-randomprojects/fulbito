@@ -145,3 +145,7 @@ Max's decision (Oct 23, reaffirmed Dec 5): Firebase is used only on its free pla
 one. Google has no hard cap that shuts everything off past an amount — billing lags hours, so a bug can cost
 thousands before any alert or automatic cut-off fires. Don't propose budget alerts or billing cut-offs as a way
 around it. Anything that doesn't fit the free plan goes to a server of his own on OVHcloud.
+
+## Proposals not built yet
+
+- `agent-docs/player-profiles.md` — players claiming their own profile (ficha vs persona), and leaving Firebase. Waiting on Max's decisions listed at its end.
