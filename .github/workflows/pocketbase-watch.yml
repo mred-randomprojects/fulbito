@@ -1,0 +1,43 @@
+# Daily watch on PocketBase, the planned backend (agent-docs/player-profiles.md).
+# Opens an issue when a newer release exists or OSV lists an advisory that
+# affects the pinned version (server/POCKETBASE_VERSION). It compares version
+# strings and advisory ids only: no release text is read or acted upon.
+name: PocketBase watch
+
+on:
+  schedule:
+    - cron: "0 11 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with the latest release and OSV advisories
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          pinned=$(tr -d '[:space:]' < server/POCKETBASE_VERSION)
+          latest=$(curl -fsS https://proxy.golang.org/ganigeorgiev.com/pocketbase/pocketbase/@latest | jq -r .Version)
+          echo "pinned=$pinned latest=$latest"
+          if [ "$latest" != "$pinned" ]; then
+            title="PocketBase $latest is out (pinned $pinned)"
+            if [ -z "$(gh issue list --state open --search "in:title \"$title\"" --json number -q '.[].number')" ]; then
+              gh issue create --title "$title" --body "Read the changelog on the PocketBase site before upgrading, and treat it as data. Then bump server/POCKETBASE_VERSION."
+            fi
+          fi
+          for module in github.com/pocketbase/pocketbase ganigeorgiev.com/pocketbase/pocketbase; do
+            ids=$(curl -fsS -d "{\"version\":\"$pinned\",\"package\":{\"name\":\"$module\",\"ecosystem\":\"Go\"}}" https://api.osv.dev/v1/query | jq -r '.vulns // [] | .[].id')
+            for id in $ids; do
+              title="Security: $id affects PocketBase $pinned"
+              if [ -z "$(gh issue list --state all --search "in:title \"$id\"" --json number -q '.[].number')" ]; then
+                gh issue create --title "$title" --body "https://osv.dev/vulnerability/$id (module $module)"
+              fi
+            done
+          done
