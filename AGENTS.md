@@ -148,4 +148,4 @@ around it. Anything that doesn't fit the free plan goes to a server of his own o
 
 ## Proposals not built yet
 
-- `agent-docs/player-profiles.md` — players claiming their own profile (ficha vs persona), and leaving Firebase. Waiting on Max's decisions listed at its end.
+- `agent-docs/player-profiles.md` — players claiming their own profile (ficha vs persona), the move to PocketBase on ovh-shared and to futbolin.ar. Decided 2026-12-06; not built yet.

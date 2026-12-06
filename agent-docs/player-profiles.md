@@ -1,7 +1,7 @@
-# Player profiles and claiming — proposal (not built)
+# Player profiles, PocketBase and futbolin.ar — plan (not built)
 
-Status: proposal from 2026-12-06, waiting on Max's decisions (listed at the end).
-Nothing here is implemented.
+Status: decided 2026-12-06 (see "Decisions"); only the on-screen rename to
+Futbolín is built.
 
 ## The idea
 
@@ -62,42 +62,73 @@ avoid/together, tags, encuesta results, tercer tiempo ballots or figuras
 - Later: being added to another plantel by searching personas you have played
   with — the "every player exists on their own" end state.
 
-## Backend (Firebase out)
+## Decisions (Max, 2026-12-06)
 
-Only 2 accounts sync and 2 recaps exist (checked 2026-12-06), so moving now is
-cheap; every user after opening up is one more migration. Move before building
-profiles, or the new collections and rules get written twice.
+- The ficha/persona split and the claim flow above: yes, as written.
+- A player sees about themself: won/drawn/lost, torneos, teammates' names per
+  game. **Not** what they owe for canchas (the organiser may simply not have
+  marked it yet). **Not** figura counts (an opinion of the grupo).
+- Backend: **PocketBase on `ovh-shared`** (the OVH VPS-1 that already runs
+  terrateniente and Caddy). Cloudflare at most for DNS/hosting, nothing metered.
+- New name **Futbolín**, domain **futbolin.ar** (unregistered at NIC on
+  2026-12-06). The on-screen rename shipped the same day; storage keys, repo
+  and paths keep `fulbito`.
+- Migrate before building profiles.
 
-- **PocketBase on an OVHcloud server (recommended):** fixed monthly price, so
-  no bill can grow; Google OAuth2, realtime over SSE, per-collection rules,
-  SQLite (a backup is a file copy). Costs: the server is ours to run; rules and
-  `rules.test.ts` get rewritten; Firestore's persistent offline queue is
-  replaced by our own (planSync already does most of it).
-- **Cloudflare free plan (Workers + D1):** past the daily limits it fails
-  instead of billing (100k requests/day per account; D1 refuses queries). Costs:
-  realtime has to be built; the limit is per account, so it needs an account
-  separate from `tiendas`; a busy day takes the app down until midnight UTC.
+## PocketBase, checked 2026-12-06
 
-## Own origin
+- One volunteer maintainer (Gani Georgiev), no company, no donations, "no
+  promises for maintenance" (pocketbase.io/faq). Scope intentionally limited:
+  one server, embedded SQLite, scales vertically only.
+- Left GitHub on 2026-10-26 for a self-hosted platform at
+  `ganigeorgiev.com/pocketbase` (reason given: LLM spam, and not depending on
+  GitHub). GitHub repo archived, no mirror; security notices need a resubscribe
+  there; Go imports change host. For us: download the binary from the new host
+  and pin the version.
+- Pre-1.0 (v0.43.0 on the site): breaking changes between versions happen.
+  Pin it and upgrade on purpose. Exit cost is low: MIT, data is one SQLite file.
+- Memory: the FAQ claims 10 000+ realtime connections on a 2 vCPU / 4 GB box.
+  `ovh-shared` has 2 vCPU, 3.8 GB, ~3.3 GB available, no swap (2026-12-06).
+  Set `GOMEMLIMIT` (e.g. 512MiB), `LimitNOFILE=4096`, and add swap.
 
-Opening up on `mred-randomprojects.github.io` shares the origin with every
-sibling app (any of their scripts can read every rating). An own domain fixes
-it, but local data does not follow an origin: do it in the same move as the
-backend (one migration: sync first, or export/import).
+## What Firebase does today, and its replacement
+
+| Firebase piece in use | Replacement |
+|---|---|
+| Google sign-in | PocketBase OAuth2 with a Google Cloud OAuth client (no billing account needed) |
+| Anonymous sessions (la lista, readers of recap/encuesta/votación) | PocketBase has none: a per-device secret plus a `pb_hooks` check — to design |
+| `firestore.rules` (51 KB) + emulator tests | Collection API rules; multi-document invariants (marker before ballot, `siblingIsMineOrAbsent`, `hasOnly`) in `pb_hooks`; tests against a pinned PocketBase binary in CI |
+| `onSnapshot` listeners | Realtime subscriptions (server-sent events), filtered by the view rules |
+| Persistent offline cache and write queue | Our own outbox in IndexedDB; "synced" = the server acknowledged that write |
+| Batched writes | PocketBase batch API (enable it in settings) |
+| Ver como (owner reads everything) | A rule exception for the owner's verified address |
+| Daily Firestore backup (launchd) | PocketBase scheduled backups, copied off the VPS daily |
+| Google's abuse protection | Built-in rate limiter, Caddy body limit, superuser IP allowlist and MFA |
+| Google runs the servers | Ours: pinned version, own Dockerfile (no official image), unattended upgrades **with** reboot, uptime check |
+
+## Moving to futbolin.ar
+
+`localStorage` does not follow a site to a new origin, and setting a custom
+domain on this GitHub Pages repo makes GitHub redirect `/fulbito/` there at
+once — stranding everybody's local plantel. So:
+
+1. Serve the new site from `ovh-shared`: Caddy at `futbolin.ar` serves the
+   static build and proxies `/api/` (and the admin `/_/`) to PocketBase. One
+   origin, no CORS. DNS only at Cloudflare (or wherever Max prefers).
+2. The old site stays at `/fulbito/` with a "Nos mudamos" screen: it downloads
+   a backup file first, then opens `futbolin.ar/#/mudanza` and hands the data
+   over with `postMessage` (works across origins, no server involved).
+3. Cloud data of the 2 syncing accounts: a one-off Firestore → PocketBase
+   script, accounts matched by verified address. Rewrites stored data: ask and
+   back up first (AGENTS.md).
 
 ## Order
 
-1. New backend + own domain (one move).
-2. Persona, claim by link, redacted appearances.
-3. Linking from tercer tiempo identities; suggested photo/nickname; la lista
+1. Max buys futbolin.ar and points its DNS. PocketBase + Caddy on `ovh-shared`.
+2. Sync engine on PocketBase; rules and their tests; the public pages (lista,
+   encuesta, tercer tiempo, votación) on PocketBase.
+3. The mover on the old site; the 2 accounts' cloud data.
+4. Persona, claim by link, redacted appearances.
+5. Linking from tercer tiempo identities; suggested photo/nickname; la lista
    recognises people.
-4. Adding personas to another plantel.
-
-## Pending decisions (Max)
-
-1. Secrecy (AGENTS.md "Stop and ask"): what a player sees about themself —
-   won/drawn/lost and torneos; what they owe for canchas; how many times they
-   were la figura (an opinion of the grupo); teammates' names per game.
-2. Backend: PocketBase on OVHcloud or Cloudflare free.
-3. Own domain, and which.
-4. Migrate before building profiles.
+6. Adding personas to another plantel.
