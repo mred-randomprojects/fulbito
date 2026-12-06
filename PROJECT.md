@@ -498,6 +498,8 @@ gate, including tooltips and charts.
 | `cloud/accounts.ts` | Each account's profile at `users/{uid}`, and the owner's one query for every account there is |
 | `viewAs.tsx`, `useViewAsData.ts` | Whose app is on screen; somebody else's data held in memory, live, and never written anywhere |
 | `lib/syncPlan.ts` | What the cloud is missing, and whether a snapshot changed anything |
+| `lib/islandId.ts` | The Futbolín server's row id for an owner's record (SHA-256, pinned against `futbolin-server`); not wired yet |
+| `lib/pbSync.ts` | A `SyncPlan` as PocketBase batch requests, and the server's rows back into `AppData`; not wired yet (see `agent-docs/player-profiles.md`) |
 | `lib/cloudStatus.ts` | What the app is allowed to claim about the cloud, and what the pill says |
 | `lib/allowlist.ts` | Who may sync — and that an empty list means everybody |
 | `lib/syncConsent.ts` | Whether sync may run, whether this tab needs the SDK at all, and whether it needs Google's script before the first tap |
