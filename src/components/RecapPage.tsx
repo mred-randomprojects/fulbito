@@ -143,7 +143,7 @@ export function RecapPage() {
 
   useEffect(() => {
     if (!available) {
-      setPhase({ kind: "broken", message: "Esta versión de Fulbito no tiene tercer tiempo." });
+      setPhase({ kind: "broken", message: "Esta versión de Futbolín no tiene tercer tiempo." });
       return;
     }
     if (loading) return;
@@ -1121,7 +1121,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-background">
       <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
         <p className="mb-4 flex items-center gap-1.5 text-sm font-semibold tracking-tight">
-          <span aria-hidden>⚽</span> Fulbito
+          <span aria-hidden>⚽</span> Futbolín
         </p>
         {children}
       </div>

@@ -1,4 +1,8 @@
-# Fulbito ⚽
+# Futbolín ⚽
+
+(Formerly Fulbito. The repo, the storage keys and the Firebase project keep the old
+name on purpose: renaming them strands data. Moving to futbolin.ar is planned in
+`agent-docs/player-profiles.md`.)
 
 Pick fair teams for five-, six- or seven-a-side, in the thirty seconds before
 kick-off. Rate your mates once, let it work out the split, write down how it

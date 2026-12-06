@@ -272,5 +272,5 @@ function drawTeam(
 function drawFooter(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = "rgba(242,247,244,0.4)";
   ctx.font = "400 24px ui-sans-serif, system-ui, -apple-system, sans-serif";
-  ctx.fillText("armado con Fulbito", WIDTH / 2, HEIGHT - 32);
+  ctx.fillText("armado con Futbolín", WIDTH / 2, HEIGHT - 32);
 }

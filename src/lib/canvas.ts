@@ -112,7 +112,7 @@ export function slugify(name: string): string {
     .replace(/[^a-zA-Z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .toLowerCase();
-  return cleaned === "" ? "fulbito" : cleaned;
+  return cleaned === "" ? "futbolin" : cleaned;
 }
 
 /** The canvas as a PNG, or a thrown error the caller can put on screen. */

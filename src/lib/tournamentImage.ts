@@ -426,5 +426,5 @@ function drawFooter(ctx: CanvasRenderingContext2D, height: number): void {
   ctx.fillStyle = "rgba(242,247,244,0.4)";
   ctx.font = "400 24px ui-sans-serif, system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText("armado con Fulbito", WIDTH / 2, height - 34);
+  ctx.fillText("armado con Futbolín", WIDTH / 2, height - 34);
 }

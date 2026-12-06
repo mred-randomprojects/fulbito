@@ -27,8 +27,8 @@ export function NavBar() {
           className="mr-2 flex items-center gap-1.5 rounded-lg px-1 py-2 font-semibold tracking-tight transition-colors hover:text-foreground/80"
         >
           <span aria-hidden>⚽</span>
-          <span className="hidden sm:inline">Fulbito</span>
-          <span className="sr-only sm:hidden">Fulbito</span>
+          <span className="hidden sm:inline">Futbolín</span>
+          <span className="sr-only sm:hidden">Futbolín</span>
         </Link>
         <nav className="flex flex-1 gap-1">
           {LINKS.map((link) => (

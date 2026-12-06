@@ -48,7 +48,7 @@ export function SettingsPage({ data, onImport, onRestore, cloud, avatarStorage }
     const blob = new Blob([JSON.stringify(data, null, 2)], {
       type: "application/json",
     });
-    downloadBlob(blob, `fulbito-${todayIso()}.json`);
+    downloadBlob(blob, `futbolin-${todayIso()}.json`);
     track({ name: "backup_exported" });
   };
 
@@ -68,7 +68,7 @@ export function SettingsPage({ data, onImport, onRestore, cloud, avatarStorage }
         `Listo. Vinieron ${parsed.players.length} jugador${parsed.players.length === 1 ? "" : "es"}, ${parsed.matches.length} partido${parsed.matches.length === 1 ? "" : "s"} y ${parsed.teams.length} equipo${parsed.teams.length === 1 ? "" : "s"}. Antes tenías ${before}.`,
       );
     } catch {
-      setError("Ese archivo no se entiende. ¿Seguro que es un backup de Fulbito?");
+      setError("Ese archivo no se entiende. ¿Seguro que es un backup de Futbolín?");
     } finally {
       if (fileInput.current != null) fileInput.current.value = "";
     }
@@ -181,7 +181,7 @@ export function SettingsPage({ data, onImport, onRestore, cloud, avatarStorage }
           />
         </div>
         <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-          Fulbito ocupa {formatBytes(usage.mine)} y otras apps de este sitio{" "}
+          Futbolín ocupa {formatBytes(usage.mine)} y otras apps de este sitio{" "}
           {formatBytes(usage.others)}, de unos{" "}
           {(ORIGIN_QUOTA_BYTES / 1024 / 1024).toFixed(0)} MB que el navegador
           les da a todas juntas.{" "}

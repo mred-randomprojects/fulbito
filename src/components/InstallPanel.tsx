@@ -29,7 +29,7 @@ export function InstallPanel() {
           </p>
           <Button onClick={install}>
             <Smartphone className="mr-1.5 h-4 w-4" />
-            Instalar Fulbito
+            Instalar Futbolín
           </Button>
         </>
       ) : (

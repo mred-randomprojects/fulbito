@@ -1,4 +1,10 @@
-# Fulbito — the map
+# Futbolín (formerly Fulbito) — the map
+
+**The name.** On screen the app is *Futbolín* since 2026-12-06 (tab title, manifest,
+NavBar, the public pages, both PNGs, backup file names). Everything a user's data
+hangs on keeps `fulbito`: the repo and its `/fulbito/` path, every `fulbito-*`
+storage key, `fulbito-media`, the `fulbito-v1` cache and the `fulbito-84cb3`
+Firebase project. Renaming any of those is a data migration, not a rebrand.
 
 What this project is, how it is put together, and where to look before changing
 anything. If you are an agent or a new pair of hands: read this first, then

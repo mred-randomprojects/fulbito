@@ -52,7 +52,7 @@ export class ErrorBoundary extends Component<Props, State> {
       // Storage itself is what is broken. Nothing to hand over.
     }
     if (raw === null) return;
-    downloadBlob(new Blob([raw], { type: "application/json" }), `fulbito-${todayIso()}.json`);
+    downloadBlob(new Blob([raw], { type: "application/json" }), `futbolin-${todayIso()}.json`);
   };
 
   render(): ReactNode {
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div className="min-h-dvh bg-background">
         <div className="mx-auto w-full max-w-md px-4 py-10">
           <p className="mb-4 flex items-center gap-1.5 text-sm font-semibold tracking-tight">
-            <span aria-hidden>⚽</span> Fulbito
+            <span aria-hidden>⚽</span> Futbolín
           </p>
           <h1 className="mb-2 text-xl font-semibold">Se rompió algo</h1>
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
