@@ -14,6 +14,9 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": [
+    "src/lib/cloudRoute.ts",
+    "src/lib/cloudCompare.ts",
+    "src/lib/cloudRoute.test.ts",
     "src/cloud/pocketbase.ts",
     "src/cloud/pocketbase.test.ts",
     "src/lib/pbSync.ts",

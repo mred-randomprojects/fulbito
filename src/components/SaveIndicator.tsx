@@ -45,7 +45,7 @@ export function SaveIndicator({
   if (receipt.kind === "hidden") return <Live />;
 
   const failed = receipt.kind === "failed";
-  const waiting = receipt.kind === "saved" && receipt.cloud === "waiting";
+  const waiting = receipt.kind === "saved" && (receipt.cloud === "waiting" || receipt.cloud === "offline");
 
   return (
     <Live>
@@ -103,6 +103,15 @@ function CloudMark({ leg }: { leg: CloudLeg }) {
       <span className="flex items-center gap-1 border-l border-emerald-500/30 pl-1.5 text-amber-300">
         <CloudOff className="h-3.5 w-3.5 shrink-0" />
         <span className="sr-only">pero no en la nube</span>
+      </span>
+    );
+  }
+
+  if (leg === "offline") {
+    return (
+      <span className="flex items-center gap-1 border-l border-emerald-500/30 pl-1.5 text-amber-300">
+        <CloudOff className="h-3.5 w-3.5 shrink-0" />
+        <span className="sr-only">sin conexión: se sincroniza cuando vuelva</span>
       </span>
     );
   }

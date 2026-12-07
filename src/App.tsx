@@ -133,6 +133,14 @@ function AppBody() {
           is safe on this device either way — but it is the kind of thing you
           want to know about before you walk to the cancha expecting your phone
           to have tonight's teams on it. */}
+      {ownCloud.kind === "offline" && (
+        <p className="mx-auto max-w-6xl px-4 pt-3">
+          <span className="block rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
+            Sin conexión: tus cambios se guardan acá y se sincronizan cuando vuelva.
+          </span>
+        </p>
+      )}
+
       {ownCloud.kind === "error" && (
         <p className="mx-auto max-w-6xl px-4 pt-3">
           <span className="block rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">

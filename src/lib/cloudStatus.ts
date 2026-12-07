@@ -30,6 +30,12 @@ export type CloudState =
   | { kind: "syncing" }
   /** The server has it. This is the only state that means "on your other phone". */
   | { kind: "synced" }
+  /**
+   * No connection, and something here has not reached the server. Kept here
+   * and sent when the connection comes back: the local copy is the source of
+   * truth and the next plan against the server picks up whatever is missing.
+   */
+  | { kind: "offline" }
   | { kind: "error"; message: string };
 
 export interface CloudSignals {
@@ -51,6 +57,8 @@ export interface CloudSignals {
   pendingWrites: boolean;
   /** The last upload attempt failed, and what to say about it. */
   error: string | null;
+  /** The browser says it has a network. False is reliable; true is a hope. */
+  online: boolean;
 }
 
 /**
@@ -70,6 +78,9 @@ export function cloudStateFrom(signals: CloudSignals): CloudState {
   if (signals.planEmpty && signals.fromServer && !signals.pendingWrites && !signals.writing) {
     return { kind: "synced" };
   }
+  // Offline outranks an error: the failed upload is the lost connection, and
+  // "no connection, it is kept here" says what to do about it (nothing).
+  if (!signals.online) return { kind: "offline" };
   if (signals.error !== null) return { kind: "error", message: signals.error };
   if (!signals.connected) return { kind: "connecting" };
   if (signals.writing) return { kind: "syncing" };
@@ -116,7 +127,7 @@ export type SaveReceipt =
   | { kind: "saved"; cloud: CloudLeg };
 
 /** Where the second promise has got to. `none` means there isn't one. */
-export type CloudLeg = "none" | "waiting" | "failed" | "done";
+export type CloudLeg = "none" | "waiting" | "offline" | "failed" | "done";
 
 export function saveReceipt(save: SaveStatus, cloud: CloudState): SaveReceipt {
   if (save.kind === "error") return { kind: "failed", message: save.message };
@@ -139,5 +150,7 @@ export function saveReceipt(save: SaveStatus, cloud: CloudState): SaveReceipt {
     case "pending":
     case "syncing":
       return { kind: "saved", cloud: "waiting" };
+    case "offline":
+      return { kind: "saved", cloud: "offline" };
   }
 }

@@ -117,6 +117,7 @@ export function useCloudSync(app: AppDataApi): CloudState {
       fromServer: view.current.fromServer,
       pendingWrites: view.current.pendingWrites,
       error: failure.current,
+      online: navigator.onLine,
     });
     // A failure that a server snapshot has since shown to be moot is forgotten
     // here, not just hidden. Something else got the work up there — the retry,

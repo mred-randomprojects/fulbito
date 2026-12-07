@@ -12,6 +12,7 @@ import type { SaveStatus } from "./saveStatus.js";
 /** Connected, nothing to send, and the server has confirmed it. */
 const CLEAN: CloudSignals = {
   connected: true,
+  online: true,
   writing: false,
   planEmpty: true,
   fromServer: true,
@@ -63,6 +64,21 @@ describe("cloudStateFrom", () => {
     // The retry worked, or another device carried the same edit up. Leaving
     // the message on screen teaches people to ignore it.
     assert.deepEqual(cloudStateFrom({ ...CLEAN, error: "falló hace rato" }), { kind: "synced" });
+  });
+
+  it("says offline when something is left to send and there is no network", () => {
+    assert.deepEqual(cloudStateFrom({ ...CLEAN, planEmpty: false, online: false }), { kind: "offline" });
+  });
+
+  it("offline outranks the failed upload the lost connection caused", () => {
+    assert.deepEqual(
+      cloudStateFrom({ ...CLEAN, planEmpty: false, online: false, error: "falló" }),
+      { kind: "offline" },
+    );
+  });
+
+  it("still says synced offline when nothing is left to send", () => {
+    assert.deepEqual(cloudStateFrom({ ...CLEAN, online: false }), { kind: "synced" });
   });
 
   it("waits quietly before the first snapshot", () => {
@@ -131,6 +147,10 @@ describe("saveReceipt", () => {
    * write; the cloud leg can take much longer. The pill going away is the app
    * saying it is finished, so it may not go away first.
    */
+  it("keeps the receipt up while offline, and says so", () => {
+    assert.deepEqual(saveReceipt({ kind: "idle" }, { kind: "offline" }), { kind: "saved", cloud: "offline" });
+  });
+
   it("keeps the receipt up after the local hold expires, while the cloud is behind", () => {
     assert.deepEqual(saveReceipt(IDLE, pending), { kind: "saved", cloud: "waiting" });
     assert.deepEqual(saveReceipt(IDLE, syncing), { kind: "saved", cloud: "waiting" });
