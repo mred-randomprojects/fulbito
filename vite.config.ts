@@ -4,7 +4,8 @@ import path from "path";
 
 export default defineConfig(({ command }) => ({
   plugins: [react()],
-  base: command === "serve" ? "/" : "/fulbito/",
+  // GitHub Pages serves the app under /fulbito/; futbolin.ar (Cloudflare) at the root.
+  base: command === "serve" ? "/" : (process.env.FUTBOLIN_BASE ?? "/fulbito/"),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

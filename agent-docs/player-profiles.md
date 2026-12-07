@@ -138,6 +138,14 @@ quantum computer (Grover leaves 128 bits).
 
 ## Moving to futbolin.ar
 
+**Ready for domain day (2026-12-07):** the server already runs privately on
+our server (deploy kit and the domain-day checklist live in the private repo,
+`deploy/README.md`); the front end builds for futbolin.ar with
+`npm run build:futbolin` (base `/`, the server's address baked in, route still
+`firebase` for everybody) and goes out with `npm run deploy:futbolin`
+(`wrangler.jsonc`: static files only, no Worker script). A dry run of that
+deploy passes.
+
 `localStorage` does not follow a site to a new origin, and setting a custom
 domain on this GitHub Pages repo makes GitHub redirect `/fulbito/` there at
 once — stranding everybody's local plantel. So:

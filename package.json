@@ -12,6 +12,8 @@
     "preview": "vite preview",
     "test:rules": "npx --yes firebase-tools@15.33.0 emulators:exec --only firestore --project demo-fulbito \"TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx --test src/cloud/rules.test.ts\"",
     "test:rules:api": "node scripts/rules-api/run.ts",
+    "build:futbolin": "FUTBOLIN_BASE=/ VITE_FUTBOLIN_API=https://api.futbolin.ar tsc -b && FUTBOLIN_BASE=/ VITE_FUTBOLIN_API=https://api.futbolin.ar vite build",
+    "deploy:futbolin": "npm run build:futbolin && npx --yes wrangler@4.170.0 deploy",
     "smoke:pocketbase": "TSX_TSCONFIG_PATH=tsconfig.app.json node --experimental-eventsource --import tsx scripts/pocketbase-smoke.ts"
   },
   "dependencies": {

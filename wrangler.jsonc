@@ -1,0 +1,11 @@
+// futbolin.ar on Cloudflare: static files only. There is deliberately no
+// "main" (no Worker script): static asset requests are free and unlimited on
+// the free plan, while a script would count toward the account's daily
+// request limit, which the tiendas share. Never add one, never add
+// "run_worker_first". Deployed with `npm run deploy:futbolin`.
+{
+  "name": "futbolin",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
+  "routes": [{ "pattern": "futbolin.ar", "custom_domain": true }]
+}

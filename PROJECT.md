@@ -73,7 +73,7 @@ Three constraints shape every decision here:
   `src/lib/scales.ts` is the reference for the voice. Code, comments and docs
   stay in English.
 
-Live at <https://mred-randomprojects.github.io/fulbito/>. Pushing to `main`
+Live at <https://mred-randomprojects.github.io/fulbito/>. From domain day also at <https://futbolin.ar> (Cloudflare, static only: `wrangler.jsonc`, `npm run deploy:futbolin`; the Vite base comes from `FUTBOLIN_BASE`). Pushing to `main`
 deploys it (`.github/workflows/deploy.yml`, or `./deploy.sh` to watch the run).
 
 ## The shape of it
