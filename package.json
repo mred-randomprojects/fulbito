@@ -22,6 +22,7 @@
     "cmd-s": "github:mred-randomprojects/cmd-s#v1.0.0",
     "firebase": "^12.18.0",
     "lucide-react": "^0.577.0",
+    "pocketbase": "0.29.0",
     "posthog-js": "^1.430.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
