@@ -155,16 +155,42 @@ once — stranding everybody's local plantel. So:
    script, accounts matched by verified address. Rewrites stored data: ask and
    back up first (AGENTS.md).
 
-## Client port (next)
+## Client port
 
-- Transport in `src/cloud/pocketbase.ts`: the official `pocketbase` JS SDK
-  (no dependencies, same author), pinned to an exact version; auth store under
-  a `futbolin-` key. Realtime subscriptions on the four collections feed
-  `snapshotToAppData`; `planToBatches` goes out through `/api/batch`.
-- Outbox: plans that could not be sent are kept in IndexedDB and replayed on
-  reconnect; the pill says "Sin conexión: tus cambios se guardan acá y se
-  sincronizan cuando vuelva" until the server acknowledges.
-- `useCloudSync` keeps `planSync` and swaps Firestore for this transport.
+Built 2026-12-07, not wired: `src/cloud/pocketbase.ts` (the transport, typed
+structurally and tested against a server in memory in `npm test`) and
+`src/cloud/pocketbaseClient.ts` (the real client from the official
+`pocketbase` SDK, pinned exactly, loaded on demand; session under
+`futbolin-auth`). `npm run smoke:pocketbase` checks it against a real server
+built from the private repo on this machine: two devices of one owner, live
+writes and deletes, and a stranger who can neither see nor write the island.
+Reconnects are covered by the unit tests only.
+
+Still to do for the switch: `useCloudSync` driving this transport; an outbox
+in IndexedDB for plans sent while offline, and the pill saying plainly "Sin
+conexión: tus cambios se guardan acá y se sincronizan cuando vuelva" until the
+server acknowledges.
+
+## Both at once, then one (Max, 2026-12-07)
+
+Firebase is not switched off on a date: for a period the app syncs to both,
+and the move happens only once the two have been seen to agree.
+
+- **Why it fits:** sync is a side car. `localStorage` is the source of truth
+  and each cloud is reconciled against it by `planSync`, so two side cars, one
+  per cloud, both merging into the same local data, converge on their own: a
+  record written by a device on PocketBase alone reaches a device on both
+  through the local merge, by `updatedAt` as today.
+- **Stage 1, PocketBase as a shadow:** Firestore stays the one the app trusts;
+  every plan is also written to PocketBase. A check compares the two clouds
+  record by record (ids and `updatedAt`, never contents in any log) and Tus
+  datos shows how many differ. Nothing leaves the device but the two syncs.
+- **Stage 2, PocketBase first:** once the count has stayed at zero for a
+  stretch on real use, the roles swap; Firestore becomes the shadow.
+- **Stage 3, Firestore off:** after another clean stretch, the Firestore side
+  car is removed and its data deleted (asked first: deleting cloud data).
+- **The cost:** during stages 1 and 2 an account signs in twice (Firebase's
+  Google session and the new server's), since the two have different ids.
 
 ## Order
 
