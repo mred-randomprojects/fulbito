@@ -192,6 +192,27 @@ and the move happens only once the two have been seen to agree.
 - **The cost:** during stages 1 and 2 an account signs in twice (Firebase's
   Google session and the new server's), since the two have different ids.
 
+### The switch, and when the migration is over (Max, 2026-12-07)
+
+- **One setting picks the route:** `firebase` (today), `both-firebase-first`
+  (stage 1), `both-pocketbase-first` (stage 2), `pocketbase` (Firebase's route
+  off). It is a build setting, so changing it is a commit and a deploy, the
+  same for everybody, and undone the same way. On top of it the site owner gets
+  a per-device override in Tus datos, to run the next stage on his own phone
+  before everybody does.
+- **Turning Firebase back on is safe:** the local copy is the source of truth
+  and every side car uploads what its cloud lacks, so whatever was written to
+  PocketBase alone while Firebase was off reaches Firebase again on its own.
+- **Over when:** `pocketbase` has run for 4 weeks of real use without being
+  turned back (the grupo plays weekly, so that is about 4 partidos with
+  lineups, results and payments going through the new server). Then: delete
+  the Firebase code (`src/cloud/firebase.ts`, `firestore.ts`, `firestore.rules`
+  and its tests, the `firebase` dependency, the rules deploy in CI), delete the
+  Firestore data (asked first, with a fresh backup), and mark the migration
+  done in `PROJECT.md` and here.
+- **Backups first:** a full local Firestore backup was taken 2026-12-07, before
+  any of this, and another one is taken before each stage changes.
+
 ## Order
 
 1. Max buys futbolin.ar and points its DNS. The server goes up (private repo).
