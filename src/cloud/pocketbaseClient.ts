@@ -23,6 +23,8 @@ export interface FutbolinServer {
   signInWithGoogle(): Promise<void>;
   refreshSession(): Promise<void>;
   signOut(): void;
+  /** Calls back on every sign-in, refresh and sign-out; returns the way to stop. */
+  onAuthChange(callback: () => void): () => void;
 }
 
 export async function connectFutbolinServer(baseUrl: string): Promise<FutbolinServer> {
@@ -43,5 +45,6 @@ export async function connectFutbolinServer(baseUrl: string): Promise<FutbolinSe
       if (pb.authStore.isValid) await users().authRefresh();
     },
     signOut: () => pb.authStore.clear(),
+    onAuthChange: (callback) => pb.authStore.onChange(() => callback(), false),
   };
 }

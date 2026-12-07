@@ -54,7 +54,7 @@ function AppBody() {
   const viewAs = useViewAs();
   const other = useViewAsData(viewAs.target);
   const app = other.kind === "ready" ? other.app : own;
-  const cloud = viewAs.target === null ? ownCloud : CLOUD_OFF;
+  const cloud = viewAs.target === null ? ownCloud.state : CLOUD_OFF;
 
   // ⌘S / Ctrl+S: keep the browser's "Save page" dialog away and answer with
   // the app's own receipt instead. `SaveIndicator` is that receipt, so no
@@ -133,7 +133,7 @@ function AppBody() {
           is safe on this device either way — but it is the kind of thing you
           want to know about before you walk to the cancha expecting your phone
           to have tonight's teams on it. */}
-      {ownCloud.kind === "offline" && (
+      {ownCloud.state.kind === "offline" && (
         <p className="mx-auto max-w-6xl px-4 pt-3">
           <span className="block rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
             Sin conexión: tus cambios se guardan acá y se sincronizan cuando vuelva.
@@ -141,10 +141,10 @@ function AppBody() {
         </p>
       )}
 
-      {ownCloud.kind === "error" && (
+      {ownCloud.state.kind === "error" && (
         <p className="mx-auto max-w-6xl px-4 pt-3">
           <span className="block rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-300">
-            {ownCloud.message}
+            {ownCloud.state.message}
           </span>
         </p>
       )}
@@ -231,7 +231,7 @@ function AppBody() {
                 data={app.data}
                 onImport={app.importData}
                 onRestore={app.restoreRemoved}
-                cloud={ownCloud}
+                cloud={ownCloud.state}
                 avatarStorage={app.avatarStorage}
               />
             }

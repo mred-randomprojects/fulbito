@@ -20,6 +20,10 @@ interface ImportMetaEnv {
    * Firebase's own popup, helper page and all. See `cloud/googleIdentity.ts`.
    */
   readonly VITE_GOOGLE_CLIENT_ID: string | undefined;
+  /** The Futbolín server's address (PocketBase). Missing means Firebase alone, whatever the route says. */
+  readonly VITE_FUTBOLIN_API: string | undefined;
+  /** Which cloud the app syncs with during the move; see `lib/cloudRoute.ts`. Missing means Firebase alone. */
+  readonly VITE_CLOUD_ROUTE: string | undefined;
   /** PostHog project key. Missing means no analytics at all. See `analytics/posthog.ts`. */
   readonly VITE_POSTHOG_KEY: string | undefined;
   /** PostHog ingestion host. Missing means US Cloud. */

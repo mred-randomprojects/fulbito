@@ -11,7 +11,7 @@
 
 /** The one method of `crypto.subtle` this needs, typed structurally. */
 export interface Digester {
-  digest(algorithm: "SHA-256", data: Uint8Array): Promise<ArrayBuffer>;
+  digest(algorithm: "SHA-256", data: Uint8Array<ArrayBuffer>): Promise<ArrayBuffer>;
 }
 
 export const ISLAND_ID_LENGTH = 26;
