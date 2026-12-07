@@ -15,7 +15,8 @@ import { InstallPanel } from "./InstallPanel";
 import { UsagePanel } from "./UsagePanel";
 import { track } from "@/lib/track";
 import { downloadBlob } from "@/share";
-import type { CloudState } from "@/lib/cloudStatus";
+import type { CloudSync } from "@/useCloudSync";
+import { ServerPanel } from "@/components/ServerPanel";
 import type { AvatarStorageStatus } from "@/avatarStorage";
 
 interface Props {
@@ -23,7 +24,7 @@ interface Props {
   onImport: (data: AppData) => void;
   /** Bring back what a backup file has that was deleted here. */
   onRestore: (records: RemovedRecords) => void;
-  cloud: CloudState;
+  cloud: CloudSync;
   avatarStorage: AvatarStorageStatus;
 }
 
@@ -98,7 +99,9 @@ export function SettingsPage({ data, onImport, onRestore, cloud, avatarStorage }
         </span>
       </Link>
 
-      <CloudPanel state={cloud} />
+      <CloudPanel state={cloud.firebase.state} />
+
+      <ServerPanel cloud={cloud} />
 
       <AdminPanel />
 

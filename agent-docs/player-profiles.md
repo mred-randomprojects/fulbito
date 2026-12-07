@@ -166,10 +166,13 @@ built from the private repo on this machine: two devices of one owner, live
 writes and deletes, and a stranger who can neither see nor write the island.
 Reconnects are covered by the unit tests only.
 
-Still to do for the switch: `useCloudSync` driving this transport; an outbox
-in IndexedDB for plans sent while offline, and the pill saying plainly "Sin
-conexión: tus cambios se guardan acá y se sincronizan cuando vuelva" until the
-server acknowledges.
+Wired 2026-12-07: `useSyncEngine` is the old engine with the cloud handed in,
+`useCloudSync` runs one per cloud as `lib/cloudRoute.ts` says, and the pill and
+the line under the nav say "Sin conexión: tus cambios se guardan acá y se
+sincronizan cuando vuelva" when there is no network and something is left to
+send. No outbox was needed: the local copy is the source of truth, so the
+first plan after reconnecting finds whatever is missing. A build without
+`VITE_FUTBOLIN_API` (today's) is exactly the Firebase-only app.
 
 ## Both at once, then one (Max, 2026-12-07)
 

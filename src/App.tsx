@@ -231,7 +231,7 @@ function AppBody() {
                 data={app.data}
                 onImport={app.importData}
                 onRestore={app.restoreRemoved}
-                cloud={ownCloud.state}
+                cloud={ownCloud}
                 avatarStorage={app.avatarStorage}
               />
             }
