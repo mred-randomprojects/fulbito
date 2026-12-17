@@ -246,7 +246,15 @@ Max's picture, which replaces "Este soy yo" on a ficha:
      go to the teammates' profiles and their matches. Max accepts that one
      link then lets you walk the whole grupo: "unlisted" means "not in search
      engines", not "one profile per link".
-  4. **Hiding one's own profile:** not now; revisit when strangers use the app.
+  4. **Hiding one's own profile: yes** (changed later the same call). A
+     player who claimed their profile gets a setting ("Ocultar mi perfil" or
+     similar), with a warning before it takes effect: from then on, in every
+     match shown on anyone's profile, they appear as a generic other player
+     ("un compañero") instead of by name.
+  5. **A photo nudge for organisers.** When an organiser uploads a photo on a
+     ficha, a gentle warning: this is a photo of somebody; we recommend
+     sending that person the link to claim their profile and letting them
+     upload their own photo. A nudge, not a block.
 - **A match on a public profile** shows only the date (no time of day, no
   place or cancha), who played on each side and the result. Still never:
   puntajes, attributes, notes, uno x uno, encuestas, figuras, payments. Max's
