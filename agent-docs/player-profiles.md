@@ -224,7 +224,7 @@ and the move happens only once the two have been seen to agree.
 - **Backups first:** a full local Firestore backup was taken 2026-12-07, before
   any of this, and another one is taken before each stage changes.
 
-## Public profiles (Max, 2026-12-17; visibility not decided)
+## Public profiles (Max, 2026-12-17; visibility decided the same day)
 
 Max's picture, which replaces "Este soy yo" on a ficha:
 
@@ -236,11 +236,22 @@ Max's picture, which replaces "Este soy yo" on a ficha:
 - **Claiming:** the organiser sends the player a link ("che, reclamá este
   perfil"); the player signs in (Google or a code by mail) and the profile
   becomes theirs. Max claims his own ficha the same way.
-- **Open questions, Max to decide before any of it is built:** whether an
-  unclaimed profile is public to anyone or only to whoever has the link (and
-  kept out of search engines); whether it shows a photo before the person
-  claimed it; whether teammates' names appear on someone else's public page;
-  whether a person who claimed can hide their profile.
+- **Visibility, decided (Max, voice call, 2026-12-17):**
+  1. **Unlisted for now.** A profile is seen only by whoever has a link, and
+     kept out of search engines (`noindex`). Indexing may come later, to make
+     profiles discoverable.
+  2. **Photo.** Before the claim the profile shows the photo the organiser
+     put on the ficha; once the player claims it they can change it.
+  3. **Teammates.** Every teammate's name is shown, and from a profile you can
+     go to the teammates' profiles and their matches. Max accepts that one
+     link then lets you walk the whole grupo: "unlisted" means "not in search
+     engines", not "one profile per link".
+  4. **Hiding one's own profile:** not now; revisit when strangers use the app.
+- **A match on a public profile** shows only the date (no time of day, no
+  place or cancha), who played on each side and the result. Still never:
+  puntajes, attributes, notes, uno x uno, encuestas, figuras, payments. Max's
+  reasoning: a name, a photo and having played a match on a date are not
+  sensitive.
 
 ## The short path (Max, 2026-12-17)
 
