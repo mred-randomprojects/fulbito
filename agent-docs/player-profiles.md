@@ -224,6 +224,24 @@ and the move happens only once the two have been seen to agree.
 - **Backups first:** a full local Firestore backup was taken 2026-12-07, before
   any of this, and another one is taken before each stage changes.
 
+## Public profiles (Max, 2026-12-17; visibility not decided)
+
+Max's picture, which replaces "Este soy yo" on a ficha:
+
+- **Every ficha has a profile page** that anybody on the internet can open:
+  the player's matches with results, won/drawn/lost, win rate, streak,
+  torneos. Published by the organiser's app through one redacting door, as
+  in "What crosses the wall" above: never a rating, a note, a figura, a
+  payment.
+- **Claiming:** the organiser sends the player a link ("che, reclamá este
+  perfil"); the player signs in (Google or a code by mail) and the profile
+  becomes theirs. Max claims his own ficha the same way.
+- **Open questions, Max to decide before any of it is built:** whether an
+  unclaimed profile is public to anyone or only to whoever has the link (and
+  kept out of search engines); whether it shows a photo before the person
+  claimed it; whether teammates' names appear on someone else's public page;
+  whether a person who claimed can hide their profile.
+
 ## The short path (Max, 2026-12-17)
 
 Firestore holds 2 accounts, so the staged plan above is skipped for the
