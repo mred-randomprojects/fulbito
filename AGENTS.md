@@ -1,5 +1,7 @@
 # Working on Fulbito
 
+> **Frozen.** Futbolín moved to [futbolin.ar](https://futbolin.ar) on 2026-12-17. This repo no longer gets changes; its GitHub Pages site only serves the "nos mudamos" page in `site/`, which carries each browser's local data to futbolin.ar.
+
 Conventions for anyone — human or agent — making changes here.
 
 ## Stop and ask

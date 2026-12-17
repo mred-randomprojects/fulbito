@@ -1,5 +1,10 @@
 name: Deploy to GitHub Pages
 
+# This repo is frozen: Futbolín moved to futbolin.ar (2026-12-17). The site
+# here is only the "nos mudamos" page in `site/`, built elsewhere and
+# committed as is, which lets people carry their local data to futbolin.ar.
+# Nothing is built here, and the Firestore rules are no longer published from
+# here.
 on:
   push:
     branches: [main]
@@ -15,67 +20,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      # Typecheck, lint and unit tests: the `check` script in package.json,
-      # the same gate deploy.sh runs before it pushes.
-      - name: Check
-        run: npm run check
-
-      # The Firestore rules, against the emulator. They are the only thing
-      # enforcing who may read what; this is the only place a wrong edit is
-      # caught before it is live. See `src/cloud/rules.test.ts`.
-      - name: Setup Java (Firestore emulator)
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Cache the emulator jar
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/firebase/emulators
-          key: firebase-emulators-${{ runner.os }}-v1
-
-      - name: Test the Firestore rules
-        run: npm run test:rules
-
-      - name: Build
-        run: npm run build
-        env:
-          # Set these in Settings > Secrets and variables > Actions. With any
-          # of them missing the site still builds and works — it just never
-          # offers to sync. See FIREBASE_SETUP.md.
-          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
-          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
-          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
-          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
-          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
-          VITE_ALLOWED_EMAILS: ${{ secrets.VITE_ALLOWED_EMAILS }}
-          # Missing means Google sign-in goes through Firebase's own popup
-          # instead of Google's library. See FIREBASE_SETUP.md, step 3.
-          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-          # Same deal: missing means the site never loads the analytics SDK.
-          VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
-          VITE_POSTHOG_HOST: ${{ secrets.VITE_POSTHOG_HOST }}
-
-      # One curl tells whether live == main.
       - name: Stamp the deploy
-        run: echo "{\"commit\":\"${GITHUB_SHA::7}\",\"deployedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > dist/version.json
+        run: echo "{\"commit\":\"${GITHUB_SHA::7}\",\"deployedAt\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > site/version.json
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
@@ -83,43 +38,8 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: site
 
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
-    env:
-      # A secret cannot be read in an `if`, but an env derived from one can.
-      CAN_DEPLOY_RULES: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.VITE_FIREBASE_PROJECT_ID != '' }}
-    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
-
-      # The rules go live with the app, if this repo has been given a way to
-      # publish them. Without the secret they are still pasted by hand, as
-      # FIREBASE_SETUP.md says — and the tests above have run either way.
-      - name: Checkout
-        if: ${{ env.CAN_DEPLOY_RULES == 'true' }}
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        if: ${{ env.CAN_DEPLOY_RULES == 'true' }}
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-
-      - name: Publish the Firestore rules
-        if: ${{ env.CAN_DEPLOY_RULES == 'true' }}
-        env:
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-        run: |
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
-          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" \
-            npx --yes firebase-tools@15 deploy --only firestore:rules \
-              --project "$PROJECT_ID" --non-interactive --force
-          rm -f "$RUNNER_TEMP/sa.json"

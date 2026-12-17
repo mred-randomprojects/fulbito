@@ -1,5 +1,7 @@
 # Futbolín ⚽
 
+> **Frozen.** Futbolín moved to [futbolin.ar](https://futbolin.ar) on 2026-12-17. This repo no longer gets changes; its GitHub Pages site only serves the "nos mudamos" page in `site/`, which carries each browser's local data to futbolin.ar.
+
 (Formerly Fulbito. The repo, the storage keys and the Firebase project keep the old
 name on purpose: renaming them strands data. Moving to futbolin.ar is planned in
 `agent-docs/player-profiles.md`.)
