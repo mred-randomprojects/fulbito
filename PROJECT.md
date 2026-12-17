@@ -263,6 +263,12 @@ record back under the same stamp, and let the next edit erase it everywhere.
   them, and there is no group record to create, name or keep in step with the
   pairs. See `lib/together.ts`, and `lib/pairs.ts` for the mechanics the two
   relations share.
+- **`Player.me`** — optional: when the account holder said "esta ficha soy
+  yo" on Mi perfil (an ISO time). On the record rather than in a setting so it
+  syncs to every device with the player and needs no new kind of stored thing;
+  picking another ficha takes it off the old one (the key is deleted, never
+  `undefined`), and if a merge still leaves two the latest pick wins
+  (`findMe` in `lib/me.ts`). Not an opinion about anybody.
 - **`Player.tags`** — which crews this player belongs to: the laburo, the
   barrio, the ones who only turn up in summer. Free text, at most eight, and
   read by exactly one thing — the filter above the roster and above the squad
@@ -448,6 +454,7 @@ gate, including tooltips and charts.
 | `lib/squadSearch.ts` | Who the squad list's search finds and in what order, and what Enter in it does; `useSquadSearch.ts` holds the box above a picker that gets remounted |
 | `lib/pasteList.ts` | The numbered list from the grupo pasted into that search box: the names in it, and who in the plantel each one most likely is, or that they are new |
 | `lib/stats.ts` | Each player's won/drawn/lost record, read back off the matches |
+| `lib/me.ts` | Mi perfil: which ficha is me (`Player.me`, latest pick wins), the records to save when that changes, and who I share a side with most |
 | `lib/court.ts` | What the cancha costs each of them, and how much is still out |
 | `lib/matchTabs.ts` | Which of a match's five tabs is worth a count or a warning dot |
 | `lib/pitchTap.ts` | What a tap on the cancha means: open the player's card, arm a move, or make one |
@@ -576,7 +583,17 @@ reason, and is where somebody with the link puts their name down. `VotePage`
 (Votación) is the fourth of those, mounted the same way again: the six splits,
 a tick on each one somebody would be happy with, and the counts once they have
 answered — `VotePanel`, on the Cancha tab beside the analysis, is the
-organiser's side of it. `SaveIndicator` floats over all the others, and
+organiser's side of it. `MyProfilePage` (Mi perfil, `/yo`, the round button at the right of the
+NavBar) is the account holder's own ficha seen from their side: the first
+visit asks which ficha of the plantel they are (changeable later), then the
+photo big (and changing it, the same `fileToAvatar` as the ficha), name,
+apodo, pierna hábil, the record and the torneos (`RecordPanel` and
+`TorneoHistory`, exported from `PlayerForm`) and the five teammates they share
+a side with most. Lineups and results only: never a rating, attribute, note,
+uno x uno, encuesta, figura or what they owe (Max, 2026-12-06). Private to the
+account; nothing on it is published. Public profiles and claiming a ficha are
+a separate, undecided plan (`agent-docs/player-profiles.md`).
+`SaveIndicator` floats over all the others, and
 `UndoBar` just above it for ten seconds after a delete. `ErrorBoundary` sits under
 everything in `main.tsx`: a screen that throws gets "Se rompió algo", the
 backup straight off `localStorage`, and a reload, instead of a white page. `SquadPicker` is shared by

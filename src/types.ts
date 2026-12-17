@@ -125,6 +125,14 @@ export interface Player {
    */
   bonds?: PlayerId[];
   /**
+   * When the account holder said "this ficha is me", for Mi perfil. Absent on
+   * everybody else. On the record, not in a setting, so the pick syncs to
+   * every device like the rest of the player; the latest one wins if a merge
+   * leaves two (`lib/me.ts`). Not an opinion about anybody, and read only by
+   * the account's own Mi perfil.
+   */
+  me?: string;
+  /**
    * Which crews this player belongs to: the laburo, the barrio, the ones who
    * only turn up in summer. Free text, no fixed vocabulary, and read by
    * exactly one thing — the filter on the roster and on the squad list. See
@@ -861,6 +869,7 @@ const PLAYER_FIELDS: Record<keyof Player, true> = {
   avoid: true,
   together: true,
   bonds: true,
+  me: true,
   tags: true,
   notes: true,
   updatedAt: true,
@@ -957,6 +966,8 @@ function normalizePlayer(raw: unknown): Player | null {
   if (foot !== undefined) player.foot = foot;
   const bonds = normalizePeople(raw.bonds, id);
   if (bonds.length > 0) player.bonds = bonds;
+  const me = str(raw.me);
+  if (me !== "") player.me = me;
   return { ...unknownFields(raw, PLAYER_FIELDS), ...player };
 }
 

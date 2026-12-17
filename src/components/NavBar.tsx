@@ -1,6 +1,6 @@
 import { ScorePrivacyStatus } from "./ScorePrivacy";
 import { Link, NavLink } from "react-router-dom";
-import { ClipboardList, Database, Shield, Trophy, Users } from "lucide-react";
+import { ClipboardList, Database, Shield, Trophy, UserRound, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,6 +49,22 @@ export function NavBar() {
             </NavLink>
           ))}
         </nav>
+        {/* Apart from the tabs: it is about you, not the grupo. */}
+        <NavLink
+          to="/yo"
+          className={({ isActive }) =>
+            cn(
+              "flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
+              isActive
+                ? "border-primary/60 bg-primary/15 font-medium text-foreground"
+                : "border-border text-muted-foreground hover:text-foreground",
+            )
+          }
+        >
+          <UserRound className="h-4 w-4" />
+          <span className="hidden sm:inline">Mi perfil</span>
+          <span className="sr-only sm:hidden">Mi perfil</span>
+        </NavLink>
       </div>
       <ScorePrivacyStatus />
     </header>

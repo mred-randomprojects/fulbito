@@ -12,6 +12,7 @@ import { TeamsPage } from "./components/TeamsPage";
 import { TournamentPage, TournamentsPage } from "./components/TournamentsPage";
 import { SettingsPage } from "./components/SettingsPage";
 import { PollsPage } from "./components/PollsPage";
+import { MyProfilePage } from "./components/MyProfilePage";
 import { SaveIndicator } from "./components/SaveIndicator";
 import { UndoBar } from "./components/UndoBar";
 import { ViewAsBanner } from "./components/ViewAsBanner";
@@ -223,6 +224,12 @@ function AppBody() {
           <Route
             path="/balanceo"
             element={<BalancePage players={app.players} matches={app.matches} onSavePlayer={app.savePlayer} />}
+          />
+          <Route
+            path="/yo"
+            element={
+              <MyProfilePage players={app.players} matches={app.matches} onSavePlayer={app.savePlayer} />
+            }
           />
           <Route
             path="/settings"

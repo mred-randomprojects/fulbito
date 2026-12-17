@@ -77,6 +77,8 @@
     "src/lib/together.test.ts",
     "src/lib/stats.ts",
     "src/lib/stats.test.ts",
+    "src/lib/me.ts",
+    "src/lib/me.test.ts",
     "src/lib/tags.ts",
     "src/lib/tags.test.ts",
     "src/lib/court.ts",

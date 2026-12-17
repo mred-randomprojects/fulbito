@@ -795,7 +795,7 @@ const FINISHES_SHOWN = 6;
  * and how it ended. Read off the matches like the record (`lib/torneo.ts`),
  * so a corrected final moves a cup from one ficha to another by itself.
  */
-function TorneoHistory({ finishes }: { finishes: TorneoFinish[] }) {
+export function TorneoHistory({ finishes }: { finishes: TorneoFinish[] }) {
   const titles = finishes.filter((finish) => finish.place === 1).length;
   const podiums = finishes.filter((finish) => finish.place !== null && finish.place <= 3).length;
   const shown = finishes.slice(0, FINISHES_SHOWN);
@@ -853,7 +853,7 @@ function TorneoHistory({ finishes }: { finishes: TorneoFinish[] }) {
   );
 }
 
-function RecordPanel({ stats }: { stats: PlayerStats }) {
+export function RecordPanel({ stats }: { stats: PlayerStats }) {
   const streak = describeStreak(stats);
 
   return (
