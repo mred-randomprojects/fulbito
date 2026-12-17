@@ -499,9 +499,9 @@ gate, including tooltips and charts.
 | `viewAs.tsx`, `useViewAsData.ts` | Whose app is on screen; somebody else's data held in memory, live, and never written anywhere |
 | `lib/syncPlan.ts` | What the cloud is missing, and whether a snapshot changed anything |
 | `useSyncEngine.ts` | The sync engine for any cloud (two triggers and `planSync`); Firebase and the Futbolín server each get one |
-| `lib/cloudRoute.ts` | Which cloud(s) sync: `VITE_CLOUD_ROUTE` for everybody, a per-device override for the site owner; Firebase alone without `VITE_FUTBOLIN_API` |
+| `lib/cloudRoute.ts` | Which cloud(s) sync: `VITE_CLOUD_ROUTE` for everybody, a per-device override for the site owner; Firebase alone without `VITE_FUTBOLIN_API`. The futbolin.ar build (`build:futbolin`) is `pocketbase`; the GitHub Pages build stays `firebase`. The shared pages (lista, encuesta, tercer tiempo, votación) still run on Firebase in both |
 | `lib/cloudCompare.ts` | How the two clouds compare, record by record (ids and version stamps only, never contents) |
-| `components/ServerPanel.tsx` | Tus datos, site owner only: the route on this device, signing in to the new server, the comparison |
+| `components/ServerPanel.tsx` | Tus datos: `ServerSyncPanel` for everybody whose route includes the new server (sign in with Google or a code by mail, the sync state; Firebase's `CloudPanel` hides when Firebase is off the route), and `ServerPanel` for the site owner only (the route on this device, the comparison) |
 | `cloud/pocketbase.ts` | The transport to the Futbolín server: the owner's island loaded, followed live and reloaded on reconnect; sync plans sent as batches. Not wired yet; `npm run smoke:pocketbase` checks it against a real server built locally |
 | `cloud/pocketbaseClient.ts` | The real server client from the `pocketbase` SDK (loaded on demand): sign in with Google or a code by mail, refresh, sign out |
 | `lib/islandId.ts` | The Futbolín server's row id for an owner's record (SHA-256, pinned against `futbolin-server`); not wired yet |

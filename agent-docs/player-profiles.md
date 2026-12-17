@@ -224,6 +224,16 @@ and the move happens only once the two have been seen to agree.
 - **Backups first:** a full local Firestore backup was taken 2026-12-07, before
   any of this, and another one is taken before each stage changes.
 
+## The short path (Max, 2026-12-17)
+
+Firestore holds 2 accounts, so the staged plan above is skipped for the
+island: futbolin.ar's build goes straight to `pocketbase`, the 2 accounts are
+imported with `import-firestore`, and sign-in (Google or a code by mail) is in
+Tus datos for everybody. The GitHub Pages build stays on Firebase until the
+mover exists (its users' local data lives on that origin). The shared pages
+(lista, encuesta, tercer tiempo, votación) still use Firebase on both sites
+until they are ported. Privacy page: `public/privacidad/index.html`.
+
 ## Order
 
 1. Max buys futbolin.ar and points its DNS. The server goes up (private repo).

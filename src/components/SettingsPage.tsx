@@ -16,7 +16,7 @@ import { UsagePanel } from "./UsagePanel";
 import { track } from "@/lib/track";
 import { downloadBlob } from "@/share";
 import type { CloudSync } from "@/useCloudSync";
-import { ServerPanel } from "@/components/ServerPanel";
+import { ServerPanel, ServerSyncPanel } from "@/components/ServerPanel";
 import type { AvatarStorageStatus } from "@/avatarStorage";
 
 interface Props {
@@ -99,7 +99,9 @@ export function SettingsPage({ data, onImport, onRestore, cloud, avatarStorage }
         </span>
       </Link>
 
-      <CloudPanel state={cloud.firebase.state} />
+      {cloud.engines.firebase && <CloudPanel state={cloud.firebase.state} />}
+
+      <ServerSyncPanel cloud={cloud} />
 
       <ServerPanel cloud={cloud} />
 
